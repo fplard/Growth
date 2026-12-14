@@ -10,6 +10,8 @@ Gro_run(
   dat,
   all_mods,
   random = "",
+  max_z0 = 125,
+  max_zinf = NA,
   run = list(nit = 100, nburnin = 10, nthin = 1, nch = 1)
 )
 ```
@@ -34,6 +36,16 @@ Gro_run(
 
   vector of character of the same length as `all_mods` giving the
   parameters that should be included an individual random effect
+
+- max_z0:
+
+  `numeric` Positive number giving the maximum possible weight or length
+  at birth
+
+- max_zinf:
+
+  `numeric` Positive number giving the maximum possible weight or length
+  during adulthood
 
 - run:
 
@@ -83,8 +95,8 @@ out = Gro_run(1,
 #> |-------------------------------------------------------|
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
-#>   [Warning] There are 3569 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes.
+#>   [Warning] There are 267 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes. To see the individual pWAIC values, use the `getWAICdetails` method of the compiled MCMC object, with argument `returnElements = TRUE`.
 out$tab
-#>       model_type random index Nparam      WAIC      lppd
-#> 1 vonbertalanffy     z0     1      7 605700407 -39053.41
+#>       model_type random index Nparam   WAIC      lppd
+#> 1 vonbertalanffy     z0     1      7 183920 -40360.41
 ```

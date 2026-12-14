@@ -1,6 +1,7 @@
 # Useful Functions
 
 ``` r
+
 library(Growth)
 ```
 
@@ -17,6 +18,7 @@ outputs of nimble chains and to estimate Rubin Gelman convergence
 statistics.
 
 ``` r
+
 rb = array(rnorm(15*3*4), dim = c(15,3,4))
 Rhatfun(rb, nch = 3, it = 15, nparam = 4)
 #> [1] 1.0206915 0.9709333 0.9400075 0.9679284
@@ -29,6 +31,7 @@ table with main statistics for each parameter from output chains of a
 Bayesian model
 
 ``` r
+
 rb = array(rnorm(15*3*4), dim = c(15,3,4))
 sum_nim(rb, nch = 3)
 #>          mean       sd    QI 2.5  QI 97.5      Rhat
@@ -46,6 +49,7 @@ be used within codes for plotting grids of posterior distributions of
 several parameters. It takes a numeric vector `x` as argument.
 
 ``` r
+
 hist_post(rnorm(1000))
 #> Registered S3 methods overwritten by 'ggpp':
 #>   method                  from   
@@ -63,6 +67,7 @@ parameter. It takes a numeric vector `x` as argument and `m` the number
 of iteration.
 
 ``` r
+
 conv_plot(rnorm(1500), m =500)
 ```
 
@@ -85,6 +90,7 @@ takes as argument:
   parameter
 
 ``` r
+
 #Example for a von bertalanffy model
 Gro_writenimblecode(params = c('z0', 'zinf', 'gamma'), 
                     model = "for (j in 1:N){{
@@ -94,7 +100,7 @@ Gro_writenimblecode(params = c('z0', 'zinf', 'gamma'),
                     maxval = list(z0 = 5), 
                     minval= list(z0 = 0, zinf = 0, gamma = 0)
 )
-#> expression(sigma_res ~ dunif(0, 150), mu_z0 ~ dunif(0, 5), for (i in 1:Nind) {
+#> expression(sigma_res ~ dunif(0, 1500), mu_z0 ~ dunif(0, 5), for (i in 1:Nind) {
 #>     z0[i] <- mu_z0
 #> }, mu_zinf ~ dunif(0, 1000), for (i in 1:Nind) {
 #>     zinf[i] <- mu_zinf

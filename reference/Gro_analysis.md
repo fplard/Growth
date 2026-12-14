@@ -11,6 +11,8 @@ Gro_analysis(
   all_mods = c("vonbertalanffy"),
   random = list(),
   logtransform = FALSE,
+  max_z0 = 125,
+  max_zinf = NA,
   run = list(nit = 100, nburnin = 10, nthin = 1, nch = 1),
   parallel = FALSE
 )
@@ -38,6 +40,16 @@ Gro_analysis(
 
   logical whether age and measurement values should be log transform (+1
   is added to avoid having log(0))
+
+- max_z0:
+
+  `numeric` Positive number giving the maximum possible weight or length
+  at birth
+
+- max_zinf:
+
+  `numeric` Positive number giving the maximum possible weight or length
+  during adulthood
 
 - run:
 
@@ -81,14 +93,9 @@ a = Gro_analysis(dat, all_mods  = c("vonbertalanffy", "gompertz"),
                  random = list(vonbertalanffy = c("z0", "z0, zinf"), gompertz = c("gamma", "")),
                  run = list(nit = 1000, nburnin = 100, nthin = 1, nch = 1))
 #>  * parallel has been set to FALSE, please wait more !
-#> nimble version 1.3.0 is loaded.
+#> nimble version 1.4.3 is loaded.
 #> For more information on NIMBLE and a User Manual,
 #> please visit https://R-nimble.org.
-#> 
-#> Note for advanced users who have written their own MCMC samplers:
-#>   As of version 0.13.0, NIMBLE's protocol for handling posterior
-#>   predictive nodes has changed in a way that could affect user-defined
-#>   samplers in some situations. Please see Section 15.5.1 of the User Manual.
 #> 
 #> Attaching package: ‘nimble’
 #> The following object is masked from ‘package:stats’:
@@ -101,10 +108,10 @@ a = Gro_analysis(dat, all_mods  = c("vonbertalanffy", "gompertz"),
 #> |-------------------------------------------------------|
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
-#>   [Warning] There are 1 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes.
+#>   [Warning] There are 1 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes. To see the individual pWAIC values, use the `getWAICdetails` method of the compiled MCMC object, with argument `returnElements = TRUE`.
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
-#>   [Warning] There are 22 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes.
+#>   [Warning] There are 48 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes. To see the individual pWAIC values, use the `getWAICdetails` method of the compiled MCMC object, with argument `returnElements = TRUE`.
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
 ```

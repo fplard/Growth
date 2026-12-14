@@ -1,6 +1,7 @@
 # run growth models
 
 ``` r
+
 library(Growth)
 ```
 
@@ -36,6 +37,7 @@ The function returns:
 - `tab` a data frame with information on model wAIC
 
 ``` r
+
 age <- rnorm(10000, 0, 1)
 id1 =  rnorm(21,0, 0.5)
 id2 =  rnorm(21,0, 0.4)
@@ -53,14 +55,9 @@ out = Gro_run(1,
               all_mods  = c("vonbertalanffy"),
               random = c("z0"),
               run = list(nit = 500, nburnin = 100, nthin = 10, nch = 3))
-#> nimble version 1.3.0 is loaded.
+#> nimble version 1.4.3 is loaded.
 #> For more information on NIMBLE and a User Manual,
 #> please visit https://R-nimble.org.
-#> 
-#> Note for advanced users who have written their own MCMC samplers:
-#>   As of version 0.13.0, NIMBLE's protocol for handling posterior
-#>   predictive nodes has changed in a way that could affect user-defined
-#>   samplers in some situations. Please see Section 15.5.1 of the User Manual.
 #> 
 #> Attaching package: 'nimble'
 #> The following object is masked from 'package:stats':
@@ -75,10 +72,10 @@ out = Gro_run(1,
 #> |-------------------------------------------------------|
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
-#>   [Warning] There are 1210 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes.
+#>   [Warning] There are 145 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes. To see the individual pWAIC values, use the `getWAICdetails` method of the compiled MCMC object, with argument `returnElements = TRUE`.
 out$tab
 #>       model_type random index Nparam     WAIC      lppd
-#> 1 vonbertalanffy     z0     1      7 18831697 -35990.98
+#> 1 vonbertalanffy     z0     1      7 155317.3 -36689.03
 ```
 
 ## Growth analysis: run multiple models
@@ -95,6 +92,7 @@ the best one by wAIC. It takes as arguments:
   include an individual random effect. See the example
 
 ``` r
+
 Age <- sample(c(0:10), 1000, replace = TRUE)
 MeasurementValue <- exp(0.2+15 * (1 - exp(-(0.1) * log(Age+1)))+ rnorm(1000,0,0.01))-1 
 AnimalAnonID <- sample(c(0:20), 100, replace = TRUE)
@@ -111,13 +109,11 @@ a = Gro_analysis(dat, all_mods  = c("vonbertalanffy", "gompertz"),
 #>  * parallel has been set to FALSE, please wait more !
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
-#>   [Warning] There are 1 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes.
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
-#>   [Warning] There are 2 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes.
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
-#>   [Warning] There are 33 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes.
+#>   [Warning] There are 1 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes. To see the individual pWAIC values, use the `getWAICdetails` method of the compiled MCMC object, with argument `returnElements = TRUE`.
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
 ```
@@ -135,6 +131,7 @@ takes as arguments:
   logistic, gompertz, tpgm, power, richards, vonbertalanffy.
 
 ``` r
+
 age <- rnorm(100, 0, 1)
 z <- 0.2+ 15 * (1 - exp(-(1) * age)) +rnorm(100, 0, 0.01)
 dat = data.frame(age = age, z = z,IND =sample(c(0:20), 100, replace = TRUE)
@@ -166,6 +163,7 @@ points. \* `convergence`: Plots of the Bayesian chains \* `posterior`:
 Plots of the posterior distribution for each parameter
 
 ``` r
+
 Age <- sample(c(0:10), 100, replace = TRUE)
 AnimalAnonID <- sample(c(0:20), 100, replace = TRUE)
 MeasurementValue <- exp(0.2+15 * (1 - exp(-(0.1) * log(Age+1)))+ 
@@ -183,7 +181,7 @@ out = Gro_analysis(dat,
 #> |-------------------------------------------------------|
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
-#>   [Warning] There are 88 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes.
+#>   [Warning] There are 4 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes. To see the individual pWAIC values, use the `getWAICdetails` method of the compiled MCMC object, with argument `returnElements = TRUE`.
 
 p <- Gro_pred(data = dat, 
               out = out$model, 
@@ -193,25 +191,25 @@ p <- Gro_pred(data = dat,
 #>   heightDetails.titleGrob ggplot2
 #>   widthDetails.titleGrob  ggplot2
 p$summary
-#>                   mean          sd       QI 2.5      QI 97.5     Rhat
-#> mu_gamma  7.608254e-02  0.02689827 3.436972e-02   0.12994073 1.449363
-#> mu_z0     2.357651e+00  2.82616140 1.842070e-02   9.81688657 1.067070
-#> mu_zinf   1.870152e+02 53.50979304 1.165386e+02 312.84787536 1.385989
-#> sigma_res 7.110652e-03  0.01486939 2.997295e-04   0.07523896 2.769497
+#>                   mean          sd       QI 2.5     QI 97.5     Rhat
+#> mu_gamma    0.07272721  0.02472818   0.04400044   0.1374617 1.390696
+#> mu_z0       5.48761327  4.36300976   0.26369112  15.9863760 1.087160
+#> mu_zinf   164.79573768 36.27261769 100.41970205 234.7453182 1.360650
+#> sigma_res  34.63776129  2.83589423  29.92210205  41.5644510 1.051658
 p$predictions
 #> # A tibble: 102 × 4
 #>      Age  mean Conf_Int_low Conf_Int_up
 #>    <dbl> <dbl>        <dbl>       <dbl>
-#>  1   0    2.36       0.0184        9.82
-#>  2   0.1  3.64       1.36         10.9 
-#>  3   0.2  4.91       2.65         12.0 
-#>  4   0.3  6.17       3.89         13.2 
-#>  5   0.4  7.42       5.06         14.4 
-#>  6   0.5  8.66       6.19         15.7 
-#>  7   0.6  9.89       7.29         17.1 
-#>  8   0.7 11.1        8.42         18.2 
-#>  9   0.8 12.3        9.51         19.4 
-#> 10   0.9 13.5       10.6          20.5 
+#>  1   0    5.49        0.264        16.0
+#>  2   0.1  6.57        1.46         16.8
+#>  3   0.2  7.64        2.59         17.7
+#>  4   0.3  8.70        3.71         18.5
+#>  5   0.4  9.76        4.74         19.3
+#>  6   0.5 10.8         5.79         20.1
+#>  7   0.6 11.8         6.80         21.0
+#>  8   0.7 12.9         7.83         21.7
+#>  9   0.8 13.9         8.85         22.5
+#> 10   0.9 14.9         9.84         23.3
 #> # ℹ 92 more rows
 p$GOF
 #> $normal
@@ -220,7 +218,7 @@ p$GOF
 #> $X
 #> [1] TRUE
 #> 
-#> $var
+#> $Var
 #> [1] TRUE
 #> 
 #> $conv
@@ -231,12 +229,14 @@ p$plot_pred
 ![](run-growth-models_files/figure-html/example-Gro_pred-1.png)
 
 ``` r
+
 p$convergence
 ```
 
 ![](run-growth-models_files/figure-html/example-Gro_pred-2.png)
 
 ``` r
+
 p$posterior
 ```
 

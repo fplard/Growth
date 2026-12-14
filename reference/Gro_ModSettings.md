@@ -5,7 +5,13 @@ This function gets the parameter and equations for the growth model
 ## Usage
 
 ``` r
-Gro_ModSettings(data, random = NULL, mod = "vonbertalanffy")
+Gro_ModSettings(
+  data,
+  random = NULL,
+  mod = "vonbertalanffy",
+  max_z0 = 125,
+  max_zinf = NA
+)
 ```
 
 ## Arguments
@@ -23,6 +29,16 @@ Gro_ModSettings(data, random = NULL, mod = "vonbertalanffy")
 
   `character` Name of the model to fit. The following models are
   supported : logistic, gompertz, tpgm, power, richards, vonbertalanffy
+
+- max_z0:
+
+  `numeric` Positive number giving the maximum possible weight or length
+  at birth
+
+- max_zinf:
+
+  `numeric` Positive number giving the maximum possible weight or length
+  during adulthood
 
 ## Value
 

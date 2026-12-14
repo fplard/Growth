@@ -14,6 +14,7 @@ You can install the development version of Growth from
 [GitHub](https://github.com/) with:
 
 ``` r
+
 # install.packages("devtools")
 devtools::install_github("fplard/Growth")
 ```
@@ -23,6 +24,7 @@ devtools::install_github("fplard/Growth")
 You can open the documentation locally on your machine using
 
 ``` r
+
 path <- system.file("docs", "index.html", package = "Growth")
 browseURL(path)
 ```
@@ -30,6 +32,7 @@ browseURL(path)
 ## Simple example
 
 ``` r
+
 library(Growth)
 library(tidyverse)
 
@@ -68,6 +71,7 @@ p$posterior
 #### On your own computer
 
 ``` r
+
 library(glue)
 library(ISRverse)
 library(tidyverse)
@@ -78,6 +82,7 @@ library(Growth)
 #### On Ucloud
 
 ``` r
+
 
 # Install libraries:
 instPacks <- installed.packages()[, 1]
@@ -133,6 +138,7 @@ library(Growth)
 ### Load Data
 
 ``` r
+
 # Path to the ZIMSdata directory:
 ZIMSdirdata <- "/work/Species360/ZIMSdata_ext240829"
 
@@ -174,6 +180,7 @@ Dataspe <- select_species(species, Animal, Data[[taxa]]$Collection, uncert_birth
 ### Clean data and look for outliers
 
 ``` r
+
 # General directory:
 analysisDir <- glue ("/work/Species360/growth/")
 #Directory where to save results
@@ -246,6 +253,7 @@ data_weight <- data_weight %>%filter(KEEP ==1)
 ### Run growth models
 
 ``` r
+
 library(Growth)
 
 #Models: "logistic", "gompertz", "chapmanRichards", "vonBertalanffy", "gam", and/or "polynomial"
@@ -290,6 +298,7 @@ p$posterior
 ### functions to simulate data
 
 ``` r
+
 
 #Functions to simulate data
 vonbertalanffy <- function(N = 10000,Nind = 100, 
@@ -399,6 +408,7 @@ return(dat)
 \###Run simulation
 
 ``` r
+
 library(Growth)
 Nsim = 5
 N = 10000

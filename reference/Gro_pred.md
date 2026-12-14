@@ -71,7 +71,7 @@ out = Gro_analysis(dat,
 #> |-------------------------------------------------------|
 #> |-------------|-------------|-------------|-------------|
 #> |-------------------------------------------------------|
-#>   [Warning] There are 44 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes.
+#>   [Warning] There are 2 individual pWAIC values that are greater than 0.4. This may indicate that the WAIC estimate is unstable (Vehtari et al., 2017), at least in cases without grouping of data nodes or multivariate data nodes. To see the individual pWAIC values, use the `getWAICdetails` method of the compiled MCMC object, with argument `returnElements = TRUE`.
 
 p <- Gro_pred(data = dat, 
               out = out$model, 
@@ -81,25 +81,25 @@ p <- Gro_pred(data = dat,
 #>   heightDetails.titleGrob ggplot2
 #>   widthDetails.titleGrob  ggplot2
 p$summary
-#>                   mean           sd       QI 2.5      QI 97.5     Rhat
-#> mu_gamma  6.520213e-02  0.016158837 3.866164e-02   0.09563949 1.269016
-#> mu_z0     3.245858e+00  3.266516356 5.876789e-02  12.32467360 1.233799
-#> mu_zinf   1.834975e+02 34.921295194 1.324161e+02 267.81396283 1.221710
-#> sigma_res 3.653177e-03  0.005247518 7.359723e-04   0.01555129 1.340584
+#>                   mean           sd      QI 2.5     QI 97.5     Rhat
+#> mu_gamma    0.05418561   0.03098129  0.01723518   0.1468039 1.769545
+#> mu_z0       8.25059179   6.25775297  0.38369571  23.1348558 1.019420
+#> mu_zinf   238.50238011 101.36888267 98.77337973 507.4024420 3.123665
+#> sigma_res  37.25696906   2.68616191 32.40300970  42.8959027 1.035385
 p$predictions
 #> # A tibble: 102 × 4
 #>      Age  mean Conf_Int_low Conf_Int_up
 #>    <dbl> <dbl>        <dbl>       <dbl>
-#>  1   0    3.25       0.0588        12.3
-#>  2   0.1  4.37       1.25          13.2
-#>  3   0.2  5.48       2.39          14.1
-#>  4   0.3  6.59       3.52          15.0
-#>  5   0.4  7.69       4.63          16.0
-#>  6   0.5  8.78       5.73          16.9
-#>  7   0.6  9.87       6.82          17.8
-#>  8   0.7 10.9        7.90          18.7
-#>  9   0.8 12.0        8.98          19.6
-#> 10   0.9 13.1       10.1           20.4
+#>  1   0    8.25        0.384        23.1
+#>  2   0.1  9.26        1.42         23.9
+#>  3   0.2 10.3         2.52         24.7
+#>  4   0.3 11.3         3.56         25.6
+#>  5   0.4 12.2         4.56         26.3
+#>  6   0.5 13.2         5.62         27.0
+#>  7   0.6 14.2         6.65         27.7
+#>  8   0.7 15.2         7.66         28.5
+#>  9   0.8 16.2         8.62         29.2
+#> 10   0.9 17.1         9.53         30.0
 #> # ℹ 92 more rows
 p$GOF
 #> $normal
@@ -108,7 +108,7 @@ p$GOF
 #> $X
 #> [1] TRUE
 #> 
-#> $var
+#> $Var
 #> [1] TRUE
 #> 
 #> $conv

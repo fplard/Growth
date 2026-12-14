@@ -56,7 +56,7 @@ Gro_writenimblecode(params = c('z0', 'zinf', 'gamma'),
                     maxval = list(z0 = 5), 
                     minval= list(z0 = 0, zinf = 0, gamma = 0)
 )
-#> expression(sigma_res ~ dunif(0, 150), mu_z0 ~ dunif(0, 5), for (i in 1:Nind) {
+#> expression(sigma_res ~ dunif(0, 1500), mu_z0 ~ dunif(0, 5), for (i in 1:Nind) {
 #>     z0[i] <- mu_z0
 #> }, mu_zinf ~ dunif(0, 1000), for (i in 1:Nind) {
 #>     zinf[i] <- mu_zinf

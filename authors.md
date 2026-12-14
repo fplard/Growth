@@ -8,12 +8,12 @@
 
 ## Citation
 
-Plard F (2025). *Growth: Bayesian Growth Analysis*. R package version
+Plard F (2026). *Growth: Bayesian Growth Analysis*. R package version
 0.0.0.9000.
 
     @Manual{,
       title = {Growth: Bayesian Growth Analysis},
       author = {Floriane Plard},
-      year = {2025},
+      year = {2026},
       note = {R package version 0.0.0.9000},
     }
