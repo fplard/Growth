@@ -9,6 +9,8 @@ Gro_run(
   dat,
   all_mods,
   random = "",
+  max_z0 = 125,
+  max_zinf = NA,
   run = list(nit = 100, nburnin = 10, nthin = 1, nch = 1)
 )
 }
@@ -20,6 +22,10 @@ Gro_run(
 \item{all_mods}{\code{vector of characters} of model names. The following models are supported: logistic, gompertz, tpgm, power, richards, vonbertalanffy.}
 
 \item{random}{{vector of character} of the same length as \code{all_mods} giving the parameters that should be included an individual random effect}
+
+\item{max_z0}{\code{numeric} Positive number giving the maximum possible weight or length at birth}
+
+\item{max_zinf}{\code{numeric} Positive number giving the maximum possible weight or length during adulthood}
 
 \item{run}{\code{list} Bayesian parameters. They should be increased to reach convergence \itemize{
 \item \code{nch} number of chains.

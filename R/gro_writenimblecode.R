@@ -50,7 +50,7 @@ Gro_writenimblecode <- function(params, model,
     assert_that(all(names(minval) %in% params))
     }
     
-prior ="sigma_res~ dunif(0, 150)"
+prior ="sigma_res~ dunif(0, 1500)"
   for (p in params){
     assert_that(str_detect(model, p), msg = glue("{p} not included in the likelihood of the model"))
     

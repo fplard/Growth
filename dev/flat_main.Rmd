@@ -54,6 +54,8 @@ The function returns:
 #' @param all_mods \code{vector of characters} of model names. The following models are supported: logistic, gompertz, tpgm, power, richards, vonbertalanffy.
 #' @param dat \code{data.frame}including at least the numeric columns *age*, *z* and *IND*
 #' @param random {vector of character} of the same length as \code{all_mods} giving the parameters that should be included an individual random effect
+#' @param max_z0 \code{numeric} Positive number giving the maximum possible weight or length at birth
+#' @param max_zinf \code{numeric} Positive number giving the maximum possible weight or length during adulthood
 #' @param run \code{list} Bayesian parameters. They should be increased to reach convergence \itemize{
 #' \item \code{nch} number of chains.
 #' \item \code{nthin} interval between iterations to keep.
@@ -74,7 +76,7 @@ The function returns:
 Gro_run<-function(x, 
                   dat,
                   all_mods,
-                  random = "",
+                  random = "", max_z0 = 125,  max_zinf = NA,
                   run = list(nit = 100, nburnin = 10, nthin = 1, nch = 1)){
   
   assert_that(is.numeric(x))
@@ -94,7 +96,7 @@ Gro_run<-function(x,
     unlist%>%
     stringi::stri_remove_empty()
   
-  model_gro<-Gro_ModSettings(dat, random = random_mod, mod =  model_type)
+  model_gro<-Gro_ModSettings(dat, random = random_mod, mod =  model_type, max_z0 = max_z0,  max_zinf = max_zinf)
   
   param = stringr::str_subset(model_gro$parameters, '_', negate = T)
   if(length(random_mod)>1){
@@ -207,6 +209,8 @@ This function fits a series of growth models to a dataset, and select the best o
 #' @param all_mods \code{vector of character} indicating the growth models that need to be fit.The following models are supported :logistic, gompertz, tpgm, power, richards, vonbertalanffy. default = "vonBertalanffy"
 #' @param random {list} of the model names giving the parameters that should include an individual random effect. See the example
 #' @param logtransform {logical} whether age and measurement values should be log transform (+1 is added to avoid having log(0))
+#' @param max_z0 \code{numeric} Positive number giving the maximum possible weight or length at birth
+#' @param max_zinf \code{numeric} Positive number giving the maximum possible weight or length during adulthood
 #' @param run \code{list} Bayesian parameters. They should be increased to reach convergence \itemize{
 #' \item \code{nch} number of chains.
 #' \item \code{nthin} interval between iterations to keep.
@@ -224,7 +228,7 @@ This function fits a series of growth models to a dataset, and select the best o
 #' @export
 Gro_analysis <- function(data_weight, 
                          all_mods =c("vonbertalanffy"),
-                         random = list(),logtransform = FALSE,
+                         random = list(),logtransform = FALSE, max_z0 = 125,  max_zinf = NA,
                          run = list(nit = 100, nburnin = 10, nthin = 1, nch = 1),
                          parallel= FALSE
 ) {
@@ -271,6 +275,7 @@ Gro_analysis <- function(data_weight,
                           all_mods = models,
                           random = randoms,
                           dat = data_weight,
+                          max_z0 = max_z0,  max_zinf = max_zinf,
                           run = run
     )
     
@@ -281,6 +286,7 @@ Gro_analysis <- function(data_weight,
                                   all_mods = models,
                                   random = randoms,
                                   dat = data_weight,
+                                  max_z0 = max_z0,  max_zinf = max_zinf,
                                   run = run
     )
   }
@@ -359,6 +365,8 @@ This function gets the parameter and equations for the growth model and takes as
 #' @param data \code{data.frame} including at least the numeric columns *age* and *z* 
 #' @param random \code{vector of character} name of the parameters that must include an individual random effect
 #' @param mod \code{character} Name of the model to fit. The following models are supported : logistic, gompertz, tpgm, power, richards, vonbertalanffy
+#' @param max_z0 \code{numeric} Positive number giving the maximum possible weight or length at birth
+#' @param max_zinf \code{numeric} Positive number giving the maximum possible weight or length during adulthood
 #' 
 #' 
 #' @import dplyr assertthat
@@ -368,7 +376,7 @@ This function gets the parameter and equations for the growth model and takes as
 #' 
 #' @export
 # Set growth model parameters:
-Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy") {
+Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy", max_z0 = 125,  max_zinf = NA) {
   
   assert_that(mod %in% c("logistic", "gompertz", "richards", "vonbertalanffy", "tpgm", "power"), msg = "The growth models supported are: logistic, gompertz, tpgm, power, richards, vonbertalanffy")
   assert_that(is.data.frame(data))
@@ -378,12 +386,17 @@ Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy") {
   if(length(random)>0) {
     assert_that(is.character(random))
   }
+
+  if(is.na(max_zinf)) max_zinf = max(data$z)*50
+  
+  
+  
   if(mod == "vonbertalanffy"){
     
     model_nim <- "
    for (j in 1:N){{
        z[j] ~dnorm(z0[IND[j]] + (zinf[IND[j]] - z0[IND[j]]) *
-    (1 - exp(- gamma[IND[j]] * age[j])), sigma_res)}}"
+    (1 - exp(- gamma[IND[j]] * age[j])),  sd = sigma_res)}}"
     model <- function(age,coef){
       coef$mu_z0 + (coef$mu_zinf-coef$mu_z0) * (1 - exp(- coef$mu_gamma * age))
     }
@@ -395,7 +408,7 @@ Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy") {
                  
                  
   )
-  maxval = list(z0 =  25, zinf = max(data$z)*50, gamma = 20)
+  maxval = list(z0 =  max_z0, zinf = max_zinf, gamma = 20)
   minval = list(z0 = 0, zinf = 0, gamma = 0)
   param = c("mu_z0","mu_zinf", "mu_gamma",
             "sigma_res",
@@ -405,7 +418,7 @@ Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy") {
 if(mod == "gompertz"){
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm( zinf[IND[j]] * exp(-alpha[IND[j]]*exp(- gamma[IND[j]] * age[j])), sigma_res)}}"
+       z[j] ~dnorm( zinf[IND[j]] * exp(-alpha[IND[j]]*exp(- gamma[IND[j]] * age[j])),  sd = sigma_res)}}"
     model <- function(age,coef){
          coef$mu_zinf * exp(-coef$mu_alpha*exp(-coef$mu_gamma * age))
     }
@@ -416,7 +429,7 @@ if(mod == "gompertz"){
                  
                  
   )
-  maxval = list(alpha =  40, zinf = max(data$z)*50, gamma = 20)
+  maxval = list(alpha =  40, zinf = max_zinf, gamma = 20)
   minval = list(alpha = -40, zinf = 0, gamma = 0)
   param = c("mu_alpha","mu_zinf", "mu_gamma",
             "sigma_res",
@@ -427,7 +440,7 @@ if(mod == "gompertz"){
    if(mod == "logistic"){
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm(zinf[IND[j]] / (1 + exp(- gamma[IND[j]] * (age[j] - xinfl[IND[j]]))), sigma_res)}}"
+       z[j] ~dnorm(zinf[IND[j]] / (1 + exp(- gamma[IND[j]] * (age[j] - xinfl[IND[j]]))), sd =  sigma_res)}}"
     model <- function(age,coef){
            coef$mu_zinf / (1 + exp(- coef$mu_gamma * (age - coef$mu_xinfl)))
     }
@@ -438,7 +451,7 @@ if(mod == "gompertz"){
                  
                  
   )
-  maxval = list(xinfl =  max(data$age)*10, zinf = max(data$z)*50, gamma = 20)
+  maxval = list(xinfl =  max(data$age)*10, zinf = max_zinf, gamma = 20)
   minval = list(xinfl =0, zinf = 0, gamma = 0)
   param = c("mu_xinfl","mu_zinf", "mu_gamma",
             "sigma_res",
@@ -448,7 +461,7 @@ if(mod == "gompertz"){
       
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm(zinf[IND[j]] *    (1 - exp(- gamma[IND[j]] *(1- h[IND[j]]/((age[j] -th[IND[j]])^2+1)) *(age[j] - age0[IND[j]]))), sigma_res)}}"
+       z[j] ~dnorm(zinf[IND[j]] *    (1 - exp(- gamma[IND[j]] *(1- h[IND[j]]/((age[j] -th[IND[j]])^2+1)) *(age[j] - age0[IND[j]]))),  sd = sigma_res)}}"
     model <- function(age,coef){
       coef$mu_zinf * (1 - exp(- coef$mu_gamma*(1-coef$mu_h/((age -coef$mu_th)^2+1)) * (age - coef$mu_age0)))
     }
@@ -459,8 +472,8 @@ if(mod == "gompertz"){
                  
                  
   )
-  maxval = list(age0 =  0, zinf = max(data$z)*50, gamma = 20, h= 10, th = max(data$age))
-  minval = list(age0 = -20, zinf = 0, gamma = 0, h= -10, th = 0)
+  maxval = list(age0 =  0, zinf = max_zinf, gamma = 20, h= 1, th = max(data$age))
+  minval = list(age0 = -20, zinf = 0, gamma = 0, h= 0, th = 0)
   param = c("mu_age0","mu_zinf", "mu_gamma","mu_h", "mu_th",
             "sigma_res",
             "age0", "zinf", "gamma", "h", "th")
@@ -469,7 +482,7 @@ if(mod == "gompertz"){
      if(mod == "power"){
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm(alpha0[IND[j]] + alpha1[IND[j]] * (age[j]^(beta[IND[j]])), sigma_res)}}"
+       z[j] ~dnorm(alpha0[IND[j]] + alpha1[IND[j]] * (age[j]^(beta[IND[j]])), sd =  sigma_res)}}"
     model <- function(age,coef){
    
       coef$mu_alpha0 + coef$mu_alpha1 * (age^(coef$mu_beta))
@@ -490,7 +503,7 @@ if(mod == "gompertz"){
      if(mod == "richards"){
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm(zinf[IND[j]] * (1 - z0[IND[j]] *exp(- gamma[IND[j]] * age[j]))^(P[IND[j]]), sigma_res)}}"
+       z[j] ~dnorm(zinf[IND[j]] * (1 - z0[IND[j]] *exp(- gamma[IND[j]] * age[j]))^(P[IND[j]]), sd = sigma_res)}}"
     model <- function(age,coef){
   
        coef$mu_zinf * (1 - coef$mu_z0* exp(- coef$mu_gamma * age))^(coef$mu_P)
@@ -502,7 +515,7 @@ if(mod == "gompertz"){
                  
                  
   )
-  maxval = list(z0 =  25, zinf = max(data$z)*50, gamma = 20, P = 10)
+  maxval = list(z0 =  1, zinf = max_zinf, gamma = 20, P = 10)
   minval = list(z0 = 0, zinf = 0, gamma = 0, P = 0)
   param = c("mu_z0","mu_zinf", "mu_gamma","mu_P",
             "sigma_res",
@@ -706,26 +719,26 @@ Gro_pred <- function(data, out, Cred_int = c(0.025,0.975),title = "") {
     summarize(MeasurementValue = mean(MeasurementValue))%>%
     left_join(zQuant%>%select(Age, mean), by = "Age")
   
-   if(out$logtransform){
-      data = data%>%
-        mutate(Age = log(Age+1),
-               mean = log(mean +1),
-                MeasurementValue = log(MeasurementValue+1))
-  }
+  #  if(out$logtransform){
+  #     data = data%>%
+  #       mutate(Age = log(Age+1),
+  #              mean = log(mean +1),
+  #               MeasurementValue = log(MeasurementValue+1))
+  # }
   #GOF
-  GOF = list(normal = T, X = T, var = T, conv = all(resrb$Rhat<1.1))
+  GOF = list(normal = TRUE, X = TRUE, Var = TRUE, conv = all(resrb$Rhat<1.1))
   ez <- data_pred$MeasurementValue - data_pred$mean
   ez2 <- ez^2
   test  = shapiro.test(ez)
   if(test$p.value<0.01){GOF$normal = FALSE}
   a = summary(lm(ez2 ~ data_pred$Age)) #test variance?
-  if(a$coefficients[2,4]<0.01){GOF$X = FALSE}
+  if(a$coefficients[2,4]<0.01){GOF$Var = FALSE}
   b = summary(lm(ez ~ data_pred$Age)) #test pour senescence??
-  if(b$coefficients[2,4]<0.01){GOF$var = FALSE}
+  if(b$coefficients[2,4]<0.01){GOF$X = FALSE}
   
   
   
-  p <- ggplot(data, aes(x = Age))+
+  p <- ggplot(data_pred, aes(x = Age))+
     ggtitle(title)+
     geom_point(aes(y = MeasurementValue))+
     geom_ribbon(data = zQuant,aes ( ymin = Conf_Int_low, ymax = Conf_Int_up),
@@ -784,7 +797,7 @@ test_that(
     expect_length(p$plot_pred$layers,3)
    expect_named(p$summary,c("mean", "sd", "QI 2.5", "QI 97.5", "Rhat"))
    expect_named(p$predictions,c("Age", "mean" , "Conf_Int_low", "Conf_Int_up" ))
-   expect_named(p$GOF,c("normal", "X", "var" ,"conv"))
+   expect_named(p$GOF,c("normal", "X", "Var" ,"conv"))
    expect_true("ggplot" %in% class(p$posterior))
 expect_true("ggplot" %in% class(p$convergence))
 })

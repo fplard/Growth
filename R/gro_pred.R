@@ -125,26 +125,26 @@ Gro_pred <- function(data, out, Cred_int = c(0.025,0.975),title = "") {
     summarize(MeasurementValue = mean(MeasurementValue))%>%
     left_join(zQuant%>%select(Age, mean), by = "Age")
   
-   if(out$logtransform){
-      data = data%>%
-        mutate(Age = log(Age+1),
-               mean = log(mean +1),
-                MeasurementValue = log(MeasurementValue+1))
-  }
+  #  if(out$logtransform){
+  #     data = data%>%
+  #       mutate(Age = log(Age+1),
+  #              mean = log(mean +1),
+  #               MeasurementValue = log(MeasurementValue+1))
+  # }
   #GOF
-  GOF = list(normal = T, X = T, var = T, conv = all(resrb$Rhat<1.1))
+  GOF = list(normal = TRUE, X = TRUE, Var = TRUE, conv = all(resrb$Rhat<1.1))
   ez <- data_pred$MeasurementValue - data_pred$mean
   ez2 <- ez^2
   test  = shapiro.test(ez)
   if(test$p.value<0.01){GOF$normal = FALSE}
   a = summary(lm(ez2 ~ data_pred$Age)) #test variance?
-  if(a$coefficients[2,4]<0.01){GOF$X = FALSE}
+  if(a$coefficients[2,4]<0.01){GOF$Var = FALSE}
   b = summary(lm(ez ~ data_pred$Age)) #test pour senescence??
-  if(b$coefficients[2,4]<0.01){GOF$var = FALSE}
+  if(b$coefficients[2,4]<0.01){GOF$X = FALSE}
   
   
   
-  p <- ggplot(data, aes(x = Age))+
+  p <- ggplot(data_pred, aes(x = Age))+
     ggtitle(title)+
     geom_point(aes(y = MeasurementValue))+
     geom_ribbon(data = zQuant,aes ( ymin = Conf_Int_low, ymax = Conf_Int_up),

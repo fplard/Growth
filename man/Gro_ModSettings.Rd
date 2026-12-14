@@ -4,7 +4,13 @@
 \alias{Gro_ModSettings}
 \title{Growth model settings}
 \usage{
-Gro_ModSettings(data, random = NULL, mod = "vonbertalanffy")
+Gro_ModSettings(
+  data,
+  random = NULL,
+  mod = "vonbertalanffy",
+  max_z0 = 125,
+  max_zinf = NA
+)
 }
 \arguments{
 \item{data}{\code{data.frame} including at least the numeric columns \emph{age} and \emph{z}}
@@ -12,6 +18,10 @@ Gro_ModSettings(data, random = NULL, mod = "vonbertalanffy")
 \item{random}{\code{vector of character} name of the parameters that must include an individual random effect}
 
 \item{mod}{\code{character} Name of the model to fit. The following models are supported : logistic, gompertz, tpgm, power, richards, vonbertalanffy}
+
+\item{max_z0}{\code{numeric} Positive number giving the maximum possible weight or length at birth}
+
+\item{max_zinf}{\code{numeric} Positive number giving the maximum possible weight or length during adulthood}
 }
 \value{
 a list including the function of the growth model,  the number of parameter, their names, their initial values and their lowest possible values

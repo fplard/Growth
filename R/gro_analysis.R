@@ -9,6 +9,8 @@
 #' @param all_mods \code{vector of character} indicating the growth models that need to be fit.The following models are supported :logistic, gompertz, tpgm, power, richards, vonbertalanffy. default = "vonBertalanffy"
 #' @param random {list} of the model names giving the parameters that should include an individual random effect. See the example
 #' @param logtransform {logical} whether age and measurement values should be log transform (+1 is added to avoid having log(0))
+#' @param max_z0 \code{numeric} Positive number giving the maximum possible weight or length at birth
+#' @param max_zinf \code{numeric} Positive number giving the maximum possible weight or length during adulthood
 #' @param run \code{list} Bayesian parameters. They should be increased to reach convergence \itemize{
 #' \item \code{nch} number of chains.
 #' \item \code{nthin} interval between iterations to keep.
@@ -40,7 +42,7 @@
 #'                  run = list(nit = 1000, nburnin = 100, nthin = 1, nch = 1))
 Gro_analysis <- function(data_weight, 
                          all_mods =c("vonbertalanffy"),
-                         random = list(),logtransform = FALSE,
+                         random = list(),logtransform = FALSE, max_z0 = 125,  max_zinf = NA,
                          run = list(nit = 100, nburnin = 10, nthin = 1, nch = 1),
                          parallel= FALSE
 ) {
@@ -87,6 +89,7 @@ Gro_analysis <- function(data_weight,
                           all_mods = models,
                           random = randoms,
                           dat = data_weight,
+                          max_z0 = max_z0,  max_zinf = max_zinf,
                           run = run
     )
     
@@ -97,6 +100,7 @@ Gro_analysis <- function(data_weight,
                                   all_mods = models,
                                   random = randoms,
                                   dat = data_weight,
+                                  max_z0 = max_z0,  max_zinf = max_zinf,
                                   run = run
     )
   }

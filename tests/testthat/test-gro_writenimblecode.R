@@ -27,7 +27,7 @@ test_that("Gro_writenimblecode works", {
 )
   expect_equal(
     a%>%as.character(),
-               c("sigma_res ~ dunif(0, 150)", "mu_z0 ~ dunif(0, 5)", 
+               c("sigma_res ~ dunif(0, 1500)", "mu_z0 ~ dunif(0, 5)", 
                  "for (i in 1:Nind) {\n    z0[i] <- mu_z0\n}",
                  "mu_zinf ~ dunif(0, 1000)",
                  "for (i in 1:Nind) {\n    zinf[i] <- mu_zinf\n}", 

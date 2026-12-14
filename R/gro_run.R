@@ -8,6 +8,8 @@
 #' @param all_mods \code{vector of characters} of model names. The following models are supported: logistic, gompertz, tpgm, power, richards, vonbertalanffy.
 #' @param dat \code{data.frame}including at least the numeric columns *age*, *z* and *IND*
 #' @param random {vector of character} of the same length as \code{all_mods} giving the parameters that should be included an individual random effect
+#' @param max_z0 \code{numeric} Positive number giving the maximum possible weight or length at birth
+#' @param max_zinf \code{numeric} Positive number giving the maximum possible weight or length during adulthood
 #' @param run \code{list} Bayesian parameters. They should be increased to reach convergence \itemize{
 #' \item \code{nch} number of chains.
 #' \item \code{nthin} interval between iterations to keep.
@@ -47,7 +49,7 @@
 Gro_run<-function(x, 
                   dat,
                   all_mods,
-                  random = "",
+                  random = "", max_z0 = 125,  max_zinf = NA,
                   run = list(nit = 100, nburnin = 10, nthin = 1, nch = 1)){
   
   assert_that(is.numeric(x))
@@ -67,7 +69,7 @@ Gro_run<-function(x,
     unlist%>%
     stringi::stri_remove_empty()
   
-  model_gro<-Gro_ModSettings(dat, random = random_mod, mod =  model_type)
+  model_gro<-Gro_ModSettings(dat, random = random_mod, mod =  model_type, max_z0 = max_z0,  max_zinf = max_zinf)
   
   param = stringr::str_subset(model_gro$parameters, '_', negate = T)
   if(length(random_mod)>1){

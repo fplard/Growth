@@ -9,6 +9,8 @@ Gro_analysis(
   all_mods = c("vonbertalanffy"),
   random = list(),
   logtransform = FALSE,
+  max_z0 = 125,
+  max_zinf = NA,
   run = list(nit = 100, nburnin = 10, nthin = 1, nch = 1),
   parallel = FALSE
 )
@@ -21,6 +23,10 @@ Gro_analysis(
 \item{random}{{list} of the model names giving the parameters that should include an individual random effect. See the example}
 
 \item{logtransform}{{logical} whether age and measurement values should be log transform (+1 is added to avoid having log(0))}
+
+\item{max_z0}{\code{numeric} Positive number giving the maximum possible weight or length at birth}
+
+\item{max_zinf}{\code{numeric} Positive number giving the maximum possible weight or length during adulthood}
 
 \item{run}{\code{list} Bayesian parameters. They should be increased to reach convergence \itemize{
 \item \code{nch} number of chains.

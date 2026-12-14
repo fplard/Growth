@@ -19,7 +19,7 @@ Imports:
     magrittr,
     nimble,
     parallel,
-    pbapply,
+    pbapply,  
     stats,
     stringi,
     stringr

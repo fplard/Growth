@@ -8,6 +8,8 @@
 #' @param data \code{data.frame} including at least the numeric columns *age* and *z* 
 #' @param random \code{vector of character} name of the parameters that must include an individual random effect
 #' @param mod \code{character} Name of the model to fit. The following models are supported : logistic, gompertz, tpgm, power, richards, vonbertalanffy
+#' @param max_z0 \code{numeric} Positive number giving the maximum possible weight or length at birth
+#' @param max_zinf \code{numeric} Positive number giving the maximum possible weight or length during adulthood
 #' 
 #' 
 #' @import dplyr assertthat
@@ -23,7 +25,7 @@
 #' )
 #' model <- Gro_ModSettings(data = dat, mod = "vonbertalanffy")
 # Set growth model parameters:
-Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy") {
+Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy", max_z0 = 125,  max_zinf = NA) {
   
   assert_that(mod %in% c("logistic", "gompertz", "richards", "vonbertalanffy", "tpgm", "power"), msg = "The growth models supported are: logistic, gompertz, tpgm, power, richards, vonbertalanffy")
   assert_that(is.data.frame(data))
@@ -33,12 +35,17 @@ Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy") {
   if(length(random)>0) {
     assert_that(is.character(random))
   }
+
+  if(is.na(max_zinf)) max_zinf = max(data$z)*50
+  
+  
+  
   if(mod == "vonbertalanffy"){
     
     model_nim <- "
    for (j in 1:N){{
        z[j] ~dnorm(z0[IND[j]] + (zinf[IND[j]] - z0[IND[j]]) *
-    (1 - exp(- gamma[IND[j]] * age[j])), sigma_res)}}"
+    (1 - exp(- gamma[IND[j]] * age[j])),  sd = sigma_res)}}"
     model <- function(age,coef){
       coef$mu_z0 + (coef$mu_zinf-coef$mu_z0) * (1 - exp(- coef$mu_gamma * age))
     }
@@ -50,7 +57,7 @@ Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy") {
                  
                  
   )
-  maxval = list(z0 =  25, zinf = max(data$z)*50, gamma = 20)
+  maxval = list(z0 =  max_z0, zinf = max_zinf, gamma = 20)
   minval = list(z0 = 0, zinf = 0, gamma = 0)
   param = c("mu_z0","mu_zinf", "mu_gamma",
             "sigma_res",
@@ -60,7 +67,7 @@ Gro_ModSettings <- function(data, random =NULL, mod = "vonbertalanffy") {
 if(mod == "gompertz"){
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm( zinf[IND[j]] * exp(-alpha[IND[j]]*exp(- gamma[IND[j]] * age[j])), sigma_res)}}"
+       z[j] ~dnorm( zinf[IND[j]] * exp(-alpha[IND[j]]*exp(- gamma[IND[j]] * age[j])),  sd = sigma_res)}}"
     model <- function(age,coef){
          coef$mu_zinf * exp(-coef$mu_alpha*exp(-coef$mu_gamma * age))
     }
@@ -71,7 +78,7 @@ if(mod == "gompertz"){
                  
                  
   )
-  maxval = list(alpha =  40, zinf = max(data$z)*50, gamma = 20)
+  maxval = list(alpha =  40, zinf = max_zinf, gamma = 20)
   minval = list(alpha = -40, zinf = 0, gamma = 0)
   param = c("mu_alpha","mu_zinf", "mu_gamma",
             "sigma_res",
@@ -82,7 +89,7 @@ if(mod == "gompertz"){
    if(mod == "logistic"){
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm(zinf[IND[j]] / (1 + exp(- gamma[IND[j]] * (age[j] - xinfl[IND[j]]))), sigma_res)}}"
+       z[j] ~dnorm(zinf[IND[j]] / (1 + exp(- gamma[IND[j]] * (age[j] - xinfl[IND[j]]))), sd =  sigma_res)}}"
     model <- function(age,coef){
            coef$mu_zinf / (1 + exp(- coef$mu_gamma * (age - coef$mu_xinfl)))
     }
@@ -93,7 +100,7 @@ if(mod == "gompertz"){
                  
                  
   )
-  maxval = list(xinfl =  max(data$age)*10, zinf = max(data$z)*50, gamma = 20)
+  maxval = list(xinfl =  max(data$age)*10, zinf = max_zinf, gamma = 20)
   minval = list(xinfl =0, zinf = 0, gamma = 0)
   param = c("mu_xinfl","mu_zinf", "mu_gamma",
             "sigma_res",
@@ -103,7 +110,7 @@ if(mod == "gompertz"){
       
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm(zinf[IND[j]] *    (1 - exp(- gamma[IND[j]] *(1- h[IND[j]]/((age[j] -th[IND[j]])^2+1)) *(age[j] - age0[IND[j]]))), sigma_res)}}"
+       z[j] ~dnorm(zinf[IND[j]] *    (1 - exp(- gamma[IND[j]] *(1- h[IND[j]]/((age[j] -th[IND[j]])^2+1)) *(age[j] - age0[IND[j]]))),  sd = sigma_res)}}"
     model <- function(age,coef){
       coef$mu_zinf * (1 - exp(- coef$mu_gamma*(1-coef$mu_h/((age -coef$mu_th)^2+1)) * (age - coef$mu_age0)))
     }
@@ -114,8 +121,8 @@ if(mod == "gompertz"){
                  
                  
   )
-  maxval = list(age0 =  0, zinf = max(data$z)*50, gamma = 20, h= 10, th = max(data$age))
-  minval = list(age0 = -20, zinf = 0, gamma = 0, h= -10, th = 0)
+  maxval = list(age0 =  0, zinf = max_zinf, gamma = 20, h= 1, th = max(data$age))
+  minval = list(age0 = -20, zinf = 0, gamma = 0, h= 0, th = 0)
   param = c("mu_age0","mu_zinf", "mu_gamma","mu_h", "mu_th",
             "sigma_res",
             "age0", "zinf", "gamma", "h", "th")
@@ -124,7 +131,7 @@ if(mod == "gompertz"){
      if(mod == "power"){
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm(alpha0[IND[j]] + alpha1[IND[j]] * (age[j]^(beta[IND[j]])), sigma_res)}}"
+       z[j] ~dnorm(alpha0[IND[j]] + alpha1[IND[j]] * (age[j]^(beta[IND[j]])), sd =  sigma_res)}}"
     model <- function(age,coef){
    
       coef$mu_alpha0 + coef$mu_alpha1 * (age^(coef$mu_beta))
@@ -145,7 +152,7 @@ if(mod == "gompertz"){
      if(mod == "richards"){
     model_nim <- "
    for (j in 1:N){{
-       z[j] ~dnorm(zinf[IND[j]] * (1 - z0[IND[j]] *exp(- gamma[IND[j]] * age[j]))^(P[IND[j]]), sigma_res)}}"
+       z[j] ~dnorm(zinf[IND[j]] * (1 - z0[IND[j]] *exp(- gamma[IND[j]] * age[j]))^(P[IND[j]]), sd = sigma_res)}}"
     model <- function(age,coef){
   
        coef$mu_zinf * (1 - coef$mu_z0* exp(- coef$mu_gamma * age))^(coef$mu_P)
@@ -157,7 +164,7 @@ if(mod == "gompertz"){
                  
                  
   )
-  maxval = list(z0 =  25, zinf = max(data$z)*50, gamma = 20, P = 10)
+  maxval = list(z0 =  1, zinf = max_zinf, gamma = 20, P = 10)
   minval = list(z0 = 0, zinf = 0, gamma = 0, P = 0)
   param = c("mu_z0","mu_zinf", "mu_gamma","mu_P",
             "sigma_res",
